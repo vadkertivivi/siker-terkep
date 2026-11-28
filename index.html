@@ -1790,7 +1790,14 @@ const SAMPLE = { v: 1, id: 'minta', cx: 'A Szeretet Edényének Jobb Szögű Ker
     const k = motorDef ? 'energy' : (d.includes('spleen') || d.includes('g')) ? 'classic' : (!below && d.includes('ajna')) ? 'mental' : '';
     if (!k) return '';
     const [name, desc] = TD.subtypes[k];
-    return `<div class="blk subtype"><span class="eyebrow">A Projektor típusod</span><h3>${esc(name)}</h3><p>${esc(TD.subtypes.intro)} ${esc(desc)}</p></div>`;
+    const NM = { root: 'a Gyökér', sp: 'az Érzelmi Napfonat', heart: 'a Szív', spleen: 'a Lép', g: 'az Én (G) központ', head: 'a Fej', ajna: 'az Ajna', throat: 'a Torok' };
+    const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' és ' + a[a.length - 1] : a[0];
+    const has = (a, b) => R.channels.some(h => h.centers.includes(a) && h.centers.includes(b));
+    let txt;
+    if (k === 'energy') { const m = ['root', 'sp', 'heart'].filter(c => d.includes(c)).map(c => NM[c]); txt = `Nálad a motorközpontok közül ${and(m)} meghatározott.`; }
+    else if (k === 'classic') { const m = ['spleen', 'g'].filter(c => d.includes(c)).map(c => NM[c]); txt = `Nincs meghatározott motorközpontod, a Torok alatt pedig ${and(m)} meghatározott.`; }
+    else { const ha = has('head', 'ajna'), at = has('ajna', 'throat'); txt = `Nálad ${ha && at ? 'a Fej, az Ajna és a Torok' : ha ? 'a Fej és az Ajna' : 'az Ajna és a Torok'} kapcsolódik egymáshoz, a Torok alatt pedig nincs meghatározott központod.`; }
+    return `<div class="blk subtype"><span class="eyebrow">A Projektor típusod</span><h3>${esc(name)}</h3><p>${esc(txt)}</p></div>`;
   }
   function specialPage(S) {
     return page(S.id, S.eyebrow, S.title, S.blocks.map(b => {
